@@ -1,1 +1,593 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEIT | Store</title><style>*{box-sizing:border-box}body{margin:0;background:#f7f7f5;color:#161616;font:15px Arial,sans-serif}header{display:flex;justify-content:space-between;align-items:center;padding:24px 6%;border-bottom:1px solid #ddd}a{color:inherit;text-decoration:none}.logo{font:bold italic 35px Georgia;letter-spacing:-2px}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #666;outline-offset:3px}button{cursor:pointer;font:inherit;border:0}header button{background:none}nav{display:flex;gap:25px}.notice{text-align:center;background:#171717;color:white;padding:11px;font-size:11px;letter-spacing:2px}.hero{display:grid;grid-template-columns:1.2fr 1fr;min-height:70vh}.photo{background:#ccc;display:flex;align-items:center}.photo img{width:100%;display:block}.info{padding:9% 12%;align-self:center}.eyebrow{font-size:11px;letter-spacing:2px;color:#666}h1{font-size:clamp(38px,5vw,75px);letter-spacing:-4px;line-height:1;margin:20px 0}p{line-height:1.7;color:#555}.price{font-size:23px;margin:25px 0}.swatch{display:inline-block;width:20px;height:20px;background:#171717;border-radius:50%;vertical-align:middle;margin-right:10px}.buy{background:#171717;color:white;width:100%;padding:19px;margin:24px 0 10px}.small{font-size:12px;color:#777}.manifesto{padding:75px 8%;border-top:1px solid #ddd;text-align:center}.manifesto h2{font-size:clamp(30px,5vw,60px);letter-spacing:-2px;margin:15px}footer{padding:25px 6%;border-top:1px solid #ddd;display:flex;justify-content:space-between;font-size:12px}dialog{max-height:90vh;overflow:auto;border:0;width:min(420px,95vw);padding:30px}dialog::backdrop{background:#0008}.cartrow{display:flex;gap:18px;align-items:center}.cartrow img{width:100px}.qty button{padding:8px 14px}.close{float:right;background:none;font-size:24px}@media(max-width:700px){.hero{grid-template-columns:1fr}.info{padding:35px 7%}nav{gap:12px}header{padding:15px 5%}h1{letter-spacing:-2px}}input,select{width:100%;padding:12px;border:1px solid #ccc;background:white;font:inherit;margin:8px 0}.wallet{overflow-wrap:anywhere;background:#eee;padding:12px;font:12px monospace}.secondary{padding:12px;width:100%;background:#e5e5e5;margin-top:8px}</style><div class="notice">NEIT / FIRST COLLECTION / 001</div><header><a class="logo" href="#">NEIT✦</a><nav><a href="#shop">Shop</a><a href="#about">About</a></nav><button onclick="cart.showModal()">Bag (<span id="count">0</span>)</button></header><main><section class="hero" id="shop"><div class="photo"><img src="hat.webp" alt="Black NEIT cap with white embroidered logo"></div><div class="info"><div class="eyebrow">COLLECTION 001 / HEADWEAR</div><h1>The NEIT Cap.</h1><p>For the ones taking a different path. A black cap with the signature white NEIT mark.</p><div class="price">€29.00</div><div><span class="swatch"></span> Washed black</div><p class="small">One size / proposed product specification</p><button class="buy" onclick="change(1);cart.showModal()">Add to bag</button><div class="small">Crypto-only checkout · SOL / ETH / BTC</div></div></section><section class="manifesto" id="about"><div class="eyebrow">NOT EMPLOYED, INTERESTED IN TRADING</div><h2>A different kind of generation.</h2><p>NEIT is an identity for those exploring life outside the conventional career path.</p></section></main><footer><span>© 2026 NEIT</span><span>COLLECTION 001</span></footer><dialog id="cart"><button class="close" onclick="cart.close()" aria-label="Close">×</button><h2>Your bag</h2><div id="empty">Your bag is empty.</div><div id="items" hidden><div class="cartrow"><img src="hat.webp" alt="NEIT cap"><div><b>The NEIT Cap</b><p>Washed black · €29.00</p><div class="qty"><button onclick="change(-1)">−</button> <span id="quantity">0</span> <button onclick="change(1)">+</button></div></div></div><hr><p>Subtotal <strong id="total"></strong></p><button class="secondary" onclick="change(-n)">Remove item</button><button class="buy" onclick="checkout()">Checkout with crypto</button><button class="secondary" onclick="cart.close()">Continue shopping</button></div></dialog><dialog id="shipping"><button class="close" onclick="shipping.close()" aria-label="Close">×</button><h2>Delivery details</h2><form id="delivery"><label>Full name<input name="name" autocomplete="name" required></label><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Street and house number<input name="street" autocomplete="street-address" required></label><label>City<input name="city" autocomplete="address-level2" required></label><label>Postal code<input name="postal" autocomplete="postal-code" required></label><label>Country<input name="country" autocomplete="country-name" required></label><button class="buy" type="submit">Continue to payment</button><button type="button" class="secondary" onclick="shipping.close();cart.showModal()">Back to bag</button></form></dialog><dialog id="pay"><button class="close" onclick="pay.close()" aria-label="Close">×</button><div class="eyebrow">CRYPTO ONLY</div><h2>Review & payment</h2><p id="review"></p><p>Merchandise subtotal: <strong id="due"></strong></p><label for="coin">Currency and network</label><select id="coin" onchange="showWallet()"><option value="SOL">SOL · Solana</option><option value="ETH">ETH · Ethereum mainnet</option><option value="BTC">BTC · Bitcoin mainnet</option></select><p class="small" id="network"></p><div class="wallet" id="wallet"></div><button class="secondary" onclick="copyWallet()">Copy wallet address</button><p id="copystatus" class="small" role="status"></p><p id="quote" role="status"></p><button class="secondary" onclick="getQuote()">Refresh estimated crypto amount</button><p class="small">Shipping and taxes are not configured. Quotes are estimates only. Do not send funds until the merchant confirms the final total. This store is not connected to an order server.</p><button class="buy" onclick="saveDraft()">Save order draft</button><button class="secondary" onclick="pay.close();shipping.showModal()">Edit delivery details</button></dialog><dialog id="receipt"><button class="close" onclick="receipt.close()" aria-label="Close">×</button><h2>Order draft ready</h2><p id="draftref"></p><p>No payment has been verified and no order has been sent to the merchant.</p><button class="buy" onclick="downloadDraft()">Download order details</button><button class="secondary" onclick="receipt.close()">Continue shopping</button></dialog><script>const wallets={SOL:'73ziANT16ELHks2JfLS2xS69N1aT7ZBaXNWYoMwMVhS8',ETH:'0xaC442fcb13F52A8d20D8D62051d78f8fB0C49b90',BTC:'bc1p9c77wga508cukn6pjamseah4yp7zc029uswslpldfhpuqr9xx4ts02672u'};function showWallet(){let c=document.getElementById('coin').value;document.getElementById('wallet').textContent=wallets[c];document.getElementById('network').textContent='Use only '+({SOL:'Solana mainnet',ETH:'Ethereum mainnet',BTC:'Bitcoin mainnet'}[c])+'.';document.getElementById('copystatus').textContent='';getQuote()}function checkout(){if(!n)return;document.getElementById('due').textContent='€'+(n*29).toFixed(2);cart.close();shipping.showModal()}async function copyWallet(){try{await navigator.clipboard.writeText(document.getElementById('wallet').textContent);document.getElementById('copystatus').textContent='Address copied.'}catch(e){document.getElementById('copystatus').textContent='Select and copy the address manually.'}}let n=0;try{n=Math.max(0,Number(localStorage.getItem('neitbag'))||0)}catch(e){}function change(d){n=Math.max(0,n+d);try{localStorage.setItem('neitbag',n)}catch(e){}render()}function render(){document.getElementById('count').textContent=n;document.getElementById('quantity').textContent=n;document.getElementById('total').textContent='€'+(n*29).toFixed(2);document.getElementById('empty').hidden=n>0;document.getElementById('items').hidden=n===0}render();let details={},draft=null,quoteToken=0;document.getElementById('delivery').addEventListener('submit',e=>{e.preventDefault();details=Object.fromEntries(new FormData(e.target));document.getElementById('review').textContent=n+' × NEIT Cap · Delivery to '+details.city+', '+details.country;shipping.close();pay.showModal();showWallet()});async function getQuote(){const token=++quoteToken,c=document.getElementById('coin').value,q=document.getElementById('quote');q.textContent='Fetching estimated exchange rate…';try{const id={SOL:'solana',ETH:'ethereum',BTC:'bitcoin'}[c];const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids='+id+'&vs_currencies=eur');if(!r.ok)throw Error();const v=(await r.json())[id].eur;if(!(v>0))throw Error();if(token===quoteToken)q.textContent='Estimated merchandise amount: '+(n*29/v).toFixed(c==='SOL'?6:8)+' '+c;}catch(e){if(token===quoteToken)q.textContent='Live rate unavailable. No payment amount has been confirmed.'}}function saveDraft(){draft={reference:'NEIT-'+Date.now().toString(36).toUpperCase(),product:'NEIT Cap',quantity:n,subtotalEUR:n*29,delivery:details,currency:document.getElementById('coin').value,status:'Draft only; shipping, taxes and payment unconfirmed'};document.getElementById('draftref').textContent='Reference: '+draft.reference;pay.close();receipt.showModal()}function downloadDraft(){if(!draft)return;const u=URL.createObjectURL(new Blob([JSON.stringify(draft,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=draft.reference+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}</script></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEIT | Store</title>
+<meta name="description" content="NEIT — Collection 001. The NEIT Cap. For the ones taking a different path.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f2ee;--ink:#111;--mute:#6d6c68;--line:#e1dfd9;--stage:#bcbabc;--soft:#e9e7e1;
+  --ease:cubic-bezier(.2,.7,.1,1);--sans:"Inter Tight",system-ui,-apple-system,Segoe UI,Arial,sans-serif;--serif:"Instrument Serif",Georgia,serif
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;font:inherit;color:inherit;border:0;background:none;padding:0}
+:is(a,button,input,select):focus-visible{outline:1.5px solid var(--ink);outline-offset:3px}
+s{color:var(--mute)}
+
+/* ——— announcement bar ——— */
+.bar{background:var(--ink);color:#f3f2ee;font-size:11px;letter-spacing:.18em;text-transform:uppercase;overflow:hidden;white-space:nowrap;height:36px;display:flex;align-items:center}
+.track{display:inline-flex;gap:48px;padding-left:48px;animation:marquee 32s linear infinite}
+.track span{display:inline-flex;align-items:center;gap:48px}
+.track span::after{content:"✦";opacity:.5}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* ——— header ——— */
+.nav{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:18px 5vw;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .4s}
+.nav.scrolled{border-color:var(--line)}
+.logo{font:italic 32px/1 var(--serif);letter-spacing:-.02em;display:inline-flex;align-items:flex-start}
+.logo i{font-style:normal;font-size:.5em;margin-left:2px;display:inline-block;animation:spin 9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.links{display:flex;gap:32px;font-size:13px}
+.links a,.bag{position:relative}
+.links a::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .45s var(--ease)}
+.links a:hover::after{transform:scaleX(1);transform-origin:left}
+.bag{font-size:13px;display:inline-flex;align-items:center;gap:8px}
+.count{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:11px;font-weight:600}
+.count.pop{animation:pop .5s var(--ease)}
+@keyframes pop{40%{transform:scale(1.35)}}
+
+/* ——— hero ——— */
+.hero{display:grid;grid-template-columns:1.15fr 1fr;min-height:calc(100svh - 104px)}
+.stage{position:relative;background:radial-gradient(ellipse at 50% 45%,#c9c7c9 0%,var(--stage) 60%,#b2b0b2 100%);display:grid;place-items:center;overflow:hidden;perspective:900px}
+.stage .float{width:min(86%,580px);perspective:900px}
+.stage img{width:100%;display:block;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 12%,#000 92%,transparent 100%),linear-gradient(to right,transparent 0,#000 13%,#000 87%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 12%,#000 92%,transparent 100%),linear-gradient(to right,transparent 0,#000 13%,#000 87%,transparent 100%);-webkit-mask-composite:source-in;mask-composite:intersect;transform-style:preserve-3d;will-change:transform}
+.float{animation:float 7s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-12px)}}
+.stage .shadow{position:absolute;left:50%;bottom:27%;width:38%;height:18px;transform:translateX(-50%);background:radial-gradient(closest-side,#0003,transparent);filter:blur(4px);animation:shadow 7s ease-in-out infinite}
+@keyframes shadow{50%{transform:translateX(-50%) scale(.85);opacity:.6}}
+.stage .label{position:absolute;left:28px;bottom:24px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#0009}
+.stage .label.r{left:auto;right:28px}
+
+.info{padding:8vh 9% 8vh 10%;align-self:center;max-width:560px}
+.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+h1{font-weight:500;font-size:clamp(46px,6.2vw,96px);line-height:.95;letter-spacing:-.045em;margin:22px 0 26px}
+h1 em{font-family:var(--serif);font-style:italic;font-weight:400;font-size:1.08em;letter-spacing:-.02em}
+.line{display:block;overflow:hidden;padding-bottom:.12em;margin-bottom:-.08em}
+.line>span{display:inline-block}
+.lead{color:var(--mute);font-size:16px;line-height:1.65;max-width:38ch;margin:0}
+
+.price{display:flex;align-items:baseline;gap:14px;margin:34px 0 6px;flex-wrap:wrap}
+.now{font-size:28px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.was{position:relative;color:var(--mute);font-size:16px}
+.was::after{content:"";position:absolute;left:-2px;right:-2px;top:52%;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .7s var(--ease) .9s}
+.has-deal .was::after{transform:scaleX(1)}
+.tag{font-size:11px;letter-spacing:.06em;padding:5px 10px;border-radius:99px;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;gap:6px}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:#9ef0a8;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.deal-only{display:none}.has-deal .deal-only{display:inline-flex}
+.has-deal .was.deal-only{display:inline}
+
+.variant{display:flex;align-items:center;gap:12px;font-size:14px;margin:22px 0 4px}
+.swatch{width:18px;height:18px;border-radius:50%;background:#1a1a1a;box-shadow:0 0 0 3px var(--bg),0 0 0 4px #1a1a1a}
+.fine{font-size:12px;color:var(--mute)}
+
+.btn{position:relative;overflow:hidden;isolation:isolate;display:flex;justify-content:space-between;align-items:center;width:100%;padding:19px 22px;border-radius:2px;background:var(--ink);color:var(--bg);font-weight:500;letter-spacing:.01em;transition:transform .2s}
+.btn::before{content:"";position:absolute;inset:0;z-index:-1;background:#2b2b2b;transform:scaleX(0);transform-origin:right;transition:transform .55s var(--ease)}
+.btn:hover::before{transform:scaleX(1);transform-origin:left}
+.btn:active{transform:scale(.99)}
+.btn .arrow{transition:transform .4s var(--ease)}
+.btn:hover .arrow{transform:translateX(5px)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);justify-content:center}
+.btn.ghost::before{background:var(--soft)}
+.hero .btn{margin:30px 0 14px}
+
+/* ——— specs ——— */
+.specs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.spec{padding:34px 5vw 34px 2.4vw;border-left:1px solid var(--line)}
+.spec:first-child{border-left:0;padding-left:5vw}
+.spec b{display:block;font-weight:500;font-size:17px;margin-top:8px;letter-spacing:-.01em}
+
+/* ——— manifesto ——— */
+.manifesto{padding:clamp(90px,16vh,170px) 6vw;text-align:center}
+.manifesto h2{font-weight:500;font-size:clamp(38px,6vw,92px);line-height:1;letter-spacing:-.045em;margin:26px auto 28px;max-width:14ch}
+.manifesto h2 em{font:italic 400 1.08em/1 var(--serif);letter-spacing:-.02em}
+.manifesto .w{display:inline-block;opacity:0;transform:translateY(.4em);filter:blur(6px);transition:opacity .9s var(--ease),transform .9s var(--ease),filter .9s var(--ease);transition-delay:calc(var(--i)*70ms)}
+.manifesto.on .w{opacity:1;transform:none;filter:none}
+.manifesto p{color:var(--mute);max-width:44ch;margin:0 auto;font-size:16px;line-height:1.65}
+
+footer{display:flex;justify-content:space-between;gap:20px;padding:26px 5vw;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
+
+/* ——— intro / scroll reveals ——— */
+.in-a{opacity:0;transform:translateY(18px)}
+.ready .in-a{animation:up 1s var(--ease) forwards;animation-delay:calc(var(--d,0)*1ms)}
+.ready .line>span{animation:rise 1.1s var(--ease) both;animation-delay:calc(var(--d,0)*1ms)}
+.line>span{transform:translateY(105%)}
+.ready .stage img{animation:land 1.6s var(--ease) backwards}
+@keyframes up{to{opacity:1;transform:none}}
+@keyframes rise{from{transform:translateY(105%)}to{transform:none}}
+@keyframes land{from{opacity:0;transform:scale(1.12) translateY(20px);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity 1s var(--ease),transform 1s var(--ease);transition-delay:calc(var(--i,0)*90ms)}
+.reveal.on{opacity:1;transform:none}
+
+/* ——— dialogs ——— */
+dialog{border:0;padding:0;color:var(--ink);background:var(--bg);max-height:100dvh}
+dialog::backdrop{background:#0b0b0b66;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+dialog[open]{animation:dIn .45s var(--ease)}
+dialog[open]::backdrop{animation:fade .45s ease}
+dialog.closing{animation:dOut .28s ease forwards}
+dialog.closing::backdrop{animation:fade .28s ease reverse forwards}
+@keyframes fade{from{opacity:0}}
+@keyframes dIn{from{opacity:0;transform:translateY(18px) scale(.98)}}
+@keyframes dOut{to{opacity:0;transform:translateY(12px) scale(.98)}}
+.sheet{width:min(460px,94vw);max-height:92dvh;padding:38px 36px 32px;border-radius:4px;overflow:auto}
+.sheet h2,.drawer h2{font-weight:500;font-size:26px;letter-spacing:-.03em;margin:10px 0 22px}
+.x{position:absolute;top:18px;right:18px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:20px;line-height:1;transition:background .3s,transform .4s var(--ease)}
+.x:hover{background:var(--soft);transform:rotate(90deg)}
+.sheet .btn,.drawer .btn{margin-top:10px}
+label{display:block;font-size:12px;color:var(--mute);margin-top:14px}
+input,select{width:100%;margin-top:6px;padding:13px 14px;border:1px solid var(--line);border-radius:2px;background:#fff;font:inherit;font-size:15px;color:var(--ink);transition:border-color .25s,box-shadow .25s}
+input:focus,select:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px #1111110d}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two label{margin-top:14px}
+
+/* drawer (bag) */
+dialog.drawer{margin:0 0 0 auto;height:100dvh;max-width:100vw;width:min(440px,100vw);padding:0;display:none;flex-direction:column}
+dialog.drawer[open]{display:flex;animation:slideIn .55s var(--ease)}
+dialog.drawer.closing{animation:slideOut .3s ease forwards}
+@keyframes slideIn{from{transform:translateX(100%)}}
+@keyframes slideOut{to{transform:translateX(100%)}}
+.dhead{display:flex;justify-content:space-between;align-items:center;padding:24px 28px;border-bottom:1px solid var(--line)}
+.dhead h2{margin:0;font-size:20px}
+.dhead .x{position:static}
+.dbody{flex:1;overflow:auto;padding:28px}
+.dfoot{padding:22px 28px 28px;border-top:1px solid var(--line)}
+.empty{text-align:center;padding:60px 0;color:var(--mute)}
+.empty .btn{margin-top:22px}
+.item{display:grid;grid-template-columns:96px 1fr;gap:18px;align-items:center}
+.item .thumb{background:var(--stage);border-radius:2px;aspect-ratio:1;display:grid;place-items:center;overflow:hidden}
+.item .thumb img{width:140%}
+.item b{font-weight:500}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;margin-top:10px}
+.qty button{width:34px;height:32px;font-size:16px;border-radius:99px;transition:background .25s}
+.qty button:hover{background:var(--soft)}
+.qty span{min-width:22px;text-align:center;font-variant-numeric:tabular-nums}
+.remove{font-size:12px;color:var(--mute);margin-left:14px;text-decoration:underline;text-underline-offset:3px}
+.rows{display:grid;gap:8px;font-size:14px}
+.row{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.row.deal{color:#1d7a35}
+.row.total{font-size:17px;font-weight:500;padding-top:10px;margin-top:4px;border-top:1px solid var(--line)}
+.row.deal{animation:dealIn .6s var(--ease)}
+@keyframes dealIn{from{opacity:0;transform:translateY(-6px)}}
+.nudge{display:flex;gap:10px;align-items:center;font-size:12px;padding:10px 12px;border-radius:2px;background:#e3f3e3;color:#1d5a2b;margin-bottom:16px}
+
+/* welcome offer */
+.welcome{width:min(440px,92vw);border-radius:6px;padding:0;overflow:hidden;text-align:center}
+.welcome .top{background:var(--ink);color:var(--bg);padding:44px 32px 38px;position:relative;overflow:hidden}
+.welcome .top::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 70%,#ffffff1a 80%,transparent 90%);animation:spin 6s linear infinite}
+.welcome .eyebrow{color:#ffffff8c;position:relative}
+.big{position:relative;font:italic 400 clamp(84px,22vw,120px)/.9 var(--serif);letter-spacing:-.03em;margin:14px 0 6px;font-variant-numeric:tabular-nums}
+.big small{font:inherit;font-size:.45em;font-style:normal;font-family:var(--sans);font-weight:500;letter-spacing:-.04em;vertical-align:.9em;margin-left:4px}
+.welcome .top p{position:relative;margin:0;color:#ffffffb3}
+.welcome .bottom{padding:28px 32px 30px}
+.welcome .bottom p{margin:0 0 6px;color:var(--mute);font-size:14px}
+.code{display:inline-block;margin:6px 0 8px;padding:7px 14px;border:1px dashed #bbb;border-radius:2px;font:500 13px var(--sans);letter-spacing:.14em}
+.welcome .x{color:#fff;z-index:2}
+.welcome .x:hover{background:#ffffff1a}
+.welcome .skip{display:block;margin:14px auto 0;font-size:12px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+
+.wallet{overflow-wrap:anywhere;background:#fff;border:1px solid var(--line);padding:14px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;border-radius:2px;margin-top:8px}
+.linkbtn{font-size:12px;text-decoration:underline;text-underline-offset:3px;color:var(--ink);margin:10px 16px 0 0}
+.note{font-size:12px;color:var(--mute);line-height:1.6;margin:18px 0 6px;padding-top:16px;border-top:1px solid var(--line)}
+#quote{font-size:14px;margin:14px 0 0}
+
+/* fly-to-bag + toast */
+.fly{position:fixed;z-index:60;pointer-events:none;border-radius:50%;object-fit:cover}
+.toast{position:fixed;left:50%;bottom:26px;z-index:70;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);font-size:13px;padding:12px 18px;border-radius:99px;transition:transform .55s var(--ease);white-space:nowrap}
+.toast.show{transform:translate(-50%,0)}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;min-height:0}
+  .stage{min-height:46svh}
+  .info{padding:44px 6vw 56px;max-width:none}
+  .specs{grid-template-columns:1fr 1fr}
+  .spec{padding:26px 6vw}
+  .spec:nth-child(3){border-left:0}
+  .spec:nth-child(n+3){border-top:1px solid var(--line)}
+  .links{gap:18px}
+  .nav{padding:14px 5vw}
+  .stage .label{left:18px;bottom:16px}.stage .label.r{right:18px}
+}
+@media (max-width:520px){.links{display:none}.sheet{padding:34px 24px 26px}.two{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0ms!important}
+  .track{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div class="bar" aria-label="Announcement">
+  <div class="track" aria-hidden="true">
+    <span>New here? 15% off your first order — applied automatically</span><span>Collection 001</span><span>Crypto-only checkout · SOL / ETH / BTC</span>
+    <span>New here? 15% off your first order — applied automatically</span><span>Collection 001</span><span>Crypto-only checkout · SOL / ETH / BTC</span>
+    <span>New here? 15% off your first order — applied automatically</span><span>Collection 001</span><span>Crypto-only checkout · SOL / ETH / BTC</span>
+    <span>New here? 15% off your first order — applied automatically</span><span>Collection 001</span><span>Crypto-only checkout · SOL / ETH / BTC</span>
+  </div>
+  <span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">New customers get 15% off their first order, applied automatically.</span>
+</div>
+
+<header class="nav in-a" id="nav" style="--d:100">
+  <a class="logo" href="#" aria-label="NEIT home">NEIT<i aria-hidden="true">✦</i></a>
+  <nav class="links"><a href="#shop">Shop</a><a href="#about">About</a></nav>
+  <button class="bag" id="bagBtn" aria-label="Open bag">Bag <span class="count" id="count">0</span></button>
+</header>
+
+<main>
+  <section class="hero" id="shop">
+    <div class="stage" id="stage">
+      <div class="shadow" aria-hidden="true"></div>
+      <div class="float"><img id="heroImg" src="hat.webp" alt="Black NEIT cap with white embroidered logo"></div>
+      <span class="label in-a" style="--d:900">001 / Headwear</span>
+      <span class="label r in-a" style="--d:1000">Washed black</span>
+    </div>
+
+    <div class="info" id="info">
+      <div class="eyebrow in-a" style="--d:250">Collection 001 — Headwear</div>
+      <h1><span class="line"><span style="--d:350">The NEIT</span></span><span class="line"><span style="--d:470"><em>Cap.</em></span></span></h1>
+      <p class="lead in-a" style="--d:650">For the ones taking a different path. A black cap with the signature white NEIT mark.</p>
+
+      <div class="price in-a" style="--d:780">
+        <span class="now" id="unitPrice">€29.00</span>
+        <span class="was deal-only">€29.00</span>
+        <span class="tag deal-only">−15% first order</span>
+      </div>
+
+      <div class="variant in-a" style="--d:860"><span class="swatch" aria-hidden="true"></span>Washed black · One size</div>
+      <div class="fine in-a" style="--d:900">Proposed product specification</div>
+
+      <button class="btn in-a" style="--d:980" id="addBtn">Add to bag <span class="arrow" aria-hidden="true">→</span></button>
+      <div class="fine in-a" style="--d:1040">Crypto-only checkout · SOL / ETH / BTC</div>
+    </div>
+  </section>
+
+  <section class="specs" aria-label="Details">
+    <div class="spec reveal" style="--i:0"><span class="eyebrow">Colour</span><b>Washed black</b></div>
+    <div class="spec reveal" style="--i:1"><span class="eyebrow">Size</span><b>One size</b></div>
+    <div class="spec reveal" style="--i:2"><span class="eyebrow">Checkout</span><b>SOL · ETH · BTC</b></div>
+    <div class="spec reveal" style="--i:3"><span class="eyebrow">Drop</span><b>Collection 001</b></div>
+  </section>
+
+  <section class="manifesto" id="about">
+    <div class="eyebrow reveal">Not employed, interested in trading</div>
+    <h2 id="manifestoTitle">A different kind of <em>generation.</em></h2>
+    <p class="reveal" style="--i:3">NEIT is an identity for those exploring life outside the conventional career path.</p>
+  </section>
+</main>
+
+<footer><span>© 2026 NEIT</span><span>Collection 001</span></footer>
+
+<!-- Welcome offer -->
+<dialog class="welcome" id="welcome" aria-labelledby="welcomeTitle">
+  <div class="top">
+    <button class="x" data-close aria-label="Close">×</button>
+    <div class="eyebrow">Welcome to NEIT</div>
+    <div class="big" id="welcomeTitle"><span id="pct">0</span><small>% off</small></div>
+    <p>your first order</p>
+  </div>
+  <div class="bottom">
+    <p>Already applied to your bag — no code needed.</p>
+    <span class="code">WELCOME15</span>
+    <button class="btn" id="claimBtn">Shop the cap <span class="arrow" aria-hidden="true">→</span></button>
+    <button class="skip" data-close>Maybe later</button>
+  </div>
+</dialog>
+
+<!-- Bag drawer -->
+<dialog class="drawer" id="cart" aria-labelledby="cartTitle">
+  <div class="dhead"><h2 id="cartTitle">Your bag</h2><button class="x" data-close aria-label="Close">×</button></div>
+  <div class="dbody">
+    <div class="empty" id="empty">Your bag is empty.<button class="btn ghost" data-close>Continue shopping</button></div>
+    <div id="items" hidden>
+      <div class="nudge deal-note" id="dealNote">✦ First-order discount applied: 15% off</div>
+      <div class="item">
+        <div class="thumb"><img src="hat.webp" alt="NEIT cap"></div>
+        <div>
+          <b>The NEIT Cap</b>
+          <div class="fine">Washed black · One size · €29.00</div>
+          <div class="qty"><button id="minus" aria-label="Decrease quantity">−</button><span id="quantity">0</span><button id="plus" aria-label="Increase quantity">+</button></div>
+          <button class="remove" id="removeBtn">Remove</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="dfoot" id="cartFoot" hidden>
+    <div class="rows">
+      <div class="row"><span>Subtotal</span><span id="subtotal"></span></div>
+      <div class="row deal" id="discountRow"><span>First-order discount (15%)</span><span id="discount"></span></div>
+      <div class="row total"><span>Total</span><strong id="total"></strong></div>
+    </div>
+    <p class="fine">Shipping and taxes are not configured yet.</p>
+    <button class="btn" id="checkoutBtn">Checkout with crypto <span class="arrow" aria-hidden="true">→</span></button>
+  </div>
+</dialog>
+
+<!-- Delivery -->
+<dialog class="sheet" id="shipping" aria-labelledby="shipTitle">
+  <button class="x" data-close aria-label="Close">×</button>
+  <div class="eyebrow">Step 1 of 2</div>
+  <h2 id="shipTitle">Delivery details</h2>
+  <form id="delivery">
+    <label>Full name<input name="name" autocomplete="name" required></label>
+    <label>Email<input name="email" type="email" autocomplete="email" required></label>
+    <label>Street and house number<input name="street" autocomplete="street-address" required></label>
+    <div class="two">
+      <label>City<input name="city" autocomplete="address-level2" required></label>
+      <label>Postal code<input name="postal" autocomplete="postal-code" required></label>
+    </div>
+    <label>Country<input name="country" autocomplete="country-name" required></label>
+    <button class="btn" type="submit" style="margin-top:24px">Continue to payment <span class="arrow" aria-hidden="true">→</span></button>
+    <button class="btn ghost" type="button" id="backToBag">Back to bag</button>
+  </form>
+</dialog>
+
+<!-- Payment -->
+<dialog class="sheet" id="pay" aria-labelledby="payTitle">
+  <button class="x" data-close aria-label="Close">×</button>
+  <div class="eyebrow">Step 2 of 2 · Crypto only</div>
+  <h2 id="payTitle">Review &amp; payment</h2>
+  <p class="fine" id="review"></p>
+  <div class="rows" style="margin:16px 0 8px">
+    <div class="row"><span>Subtotal</span><span id="paySub"></span></div>
+    <div class="row deal" id="payDealRow"><span>First-order discount (15%)</span><span id="payDeal"></span></div>
+    <div class="row total"><span>Merchandise total</span><strong id="due"></strong></div>
+  </div>
+  <label for="coin">Currency and network</label>
+  <select id="coin">
+    <option value="SOL">SOL · Solana</option>
+    <option value="ETH">ETH · Ethereum mainnet</option>
+    <option value="BTC">BTC · Bitcoin mainnet</option>
+  </select>
+  <p class="fine" id="network" style="margin:10px 0 0"></p>
+  <div class="wallet" id="wallet"></div>
+  <button class="linkbtn" id="copyBtn">Copy wallet address</button><button class="linkbtn" id="quoteBtn">Refresh estimated amount</button>
+  <p id="copystatus" class="fine" role="status"></p>
+  <p id="quote" role="status"></p>
+  <p class="note">Shipping and taxes are not configured. Quotes are estimates only. Do not send funds until the merchant confirms the final total. This store is not connected to an order server.</p>
+  <button class="btn" id="saveBtn">Save order draft <span class="arrow" aria-hidden="true">→</span></button>
+  <button class="btn ghost" id="editDelivery">Edit delivery details</button>
+</dialog>
+
+<!-- Receipt -->
+<dialog class="sheet" id="receipt" aria-labelledby="rcTitle">
+  <button class="x" data-close aria-label="Close">×</button>
+  <div class="eyebrow">Draft saved</div>
+  <h2 id="rcTitle">Order draft ready</h2>
+  <p id="draftref"></p>
+  <p class="fine">No payment has been verified and no order has been sent to the merchant.</p>
+  <button class="btn" id="downloadBtn">Download order details <span class="arrow" aria-hidden="true">↓</span></button>
+  <button class="btn ghost" data-close>Continue shopping</button>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const PRICE = 29, DEAL_RATE = 0.15, DEAL_CODE = 'WELCOME15';
+const wallets = {
+  SOL: '73ziANT16ELHks2JfLS2xS69N1aT7ZBaXNWYoMwMVhS8',
+  ETH: '0xaC442fcb13F52A8d20D8D62051d78f8fB0C49b90',
+  BTC: 'bc1p9c77wga508cukn6pjamseah4yp7zc029uswslpldfhpuqr9xx4ts02672u'
+};
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const eur = v => '€' + v.toFixed(2);
+const store = {
+  get(k) { try { return localStorage.getItem(k) } catch (e) { return null } },
+  set(k, v) { try { localStorage.setItem(k, v) } catch (e) {} }
+};
+
+/* ——— state ——— */
+let n = Math.max(0, Number(store.get('neitbag')) || 0);
+let firstOrder = store.get('neit_first_order_used') !== '1';   // new buyer = hasn't completed an order draft yet
+
+function money() {
+  const subtotal = n * PRICE;
+  const discount = firstOrder ? Math.round(subtotal * DEAL_RATE * 100) / 100 : 0;
+  return { subtotal, discount, total: Math.round((subtotal - discount) * 100) / 100 };
+}
+
+/* ——— dialogs with enter/exit animation ——— */
+function openD(d) { d.classList.remove('closing'); if (!d.open) d.showModal(); }
+function closeD(d, then) {
+  if (!d.open) { then && then(); return; }
+  if (reduce) { d.close(); then && then(); return; }
+  d.classList.add('closing');
+  setTimeout(() => { d.classList.remove('closing'); d.close(); then && then(); }, d.classList.contains('drawer') ? 300 : 280);
+}
+function swap(from, to) { closeD(from, () => openD(to)); }
+document.querySelectorAll('dialog').forEach(d => {
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) closeD(d); });
+});
+
+/* ——— render ——— */
+function render() {
+  const m = money();
+  document.body.classList.toggle('has-deal', firstOrder);
+  $('unitPrice').textContent = eur(firstOrder ? PRICE * (1 - DEAL_RATE) : PRICE);
+  $('count').textContent = n;
+  $('quantity').textContent = n;
+  $('subtotal').textContent = eur(m.subtotal);
+  $('discount').textContent = '−' + eur(m.discount);
+  $('total').textContent = eur(m.total);
+  $('discountRow').hidden = $('dealNote').hidden = !firstOrder;
+  $('empty').hidden = n > 0;
+  $('items').hidden = $('cartFoot').hidden = n === 0;
+}
+function change(d) {
+  n = Math.max(0, n + d);
+  store.set('neitbag', n);
+  render();
+  const c = $('count'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
+}
+render();
+
+/* ——— add to bag with fly animation ——— */
+function flyToBag(done) {
+  if (reduce) return done();
+  const src = $('heroImg').getBoundingClientRect(), dst = $('count').getBoundingClientRect();
+  const size = Math.min(src.width, src.height) * .55;
+  const f = document.createElement('img');
+  f.src = 'hat.webp'; f.className = 'fly'; f.alt = '';
+  Object.assign(f.style, { width: size + 'px', height: size + 'px', left: (src.left + src.width / 2 - size / 2) + 'px', top: (src.top + src.height / 2 - size / 2) + 'px' });
+  document.body.appendChild(f);
+  const dx = dst.left + dst.width / 2 - (src.left + src.width / 2), dy = dst.top + dst.height / 2 - (src.top + src.height / 2);
+  f.animate([
+    { transform: 'translate(0,0) scale(1)', opacity: 1 },
+    { transform: `translate(${dx * .55}px,${dy * .2 - 60}px) scale(.45)`, opacity: 1, offset: .55 },
+    { transform: `translate(${dx}px,${dy}px) scale(.06)`, opacity: .4 }
+  ], { duration: 750, easing: 'cubic-bezier(.5,0,.2,1)' }).onfinish = () => { f.remove(); done(); };
+}
+$('addBtn').addEventListener('click', () => flyToBag(() => { change(1); setTimeout(() => openD($('cart')), 180); }));
+$('bagBtn').addEventListener('click', () => openD($('cart')));
+$('plus').addEventListener('click', () => change(1));
+$('minus').addEventListener('click', () => change(-1));
+$('removeBtn').addEventListener('click', () => change(-n));
+
+/* ——— checkout flow ——— */
+let details = {}, draft = null, quoteToken = 0;
+$('checkoutBtn').addEventListener('click', () => {
+  if (!n) return;
+  const m = money();
+  $('paySub').textContent = eur(m.subtotal);
+  $('payDeal').textContent = '−' + eur(m.discount);
+  $('payDealRow').hidden = !firstOrder;
+  $('due').textContent = eur(m.total);
+  swap($('cart'), $('shipping'));
+});
+$('backToBag').addEventListener('click', () => swap($('shipping'), $('cart')));
+$('delivery').addEventListener('submit', e => {
+  e.preventDefault();
+  details = Object.fromEntries(new FormData(e.target));
+  $('review').textContent = n + ' × NEIT Cap · Delivery to ' + details.city + ', ' + details.country;
+  swap($('shipping'), $('pay'));
+  showWallet();
+});
+$('editDelivery').addEventListener('click', () => swap($('pay'), $('shipping')));
+
+function showWallet() {
+  const c = $('coin').value;
+  $('wallet').textContent = wallets[c];
+  $('network').textContent = 'Use only ' + ({ SOL: 'Solana mainnet', ETH: 'Ethereum mainnet', BTC: 'Bitcoin mainnet' }[c]) + '.';
+  $('copystatus').textContent = '';
+  getQuote();
+}
+$('coin').addEventListener('change', showWallet);
+$('copyBtn').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('wallet').textContent); $('copystatus').textContent = 'Address copied.'; }
+  catch (e) { $('copystatus').textContent = 'Select and copy the address manually.'; }
+});
+async function getQuote() {
+  const token = ++quoteToken, c = $('coin').value, q = $('quote');
+  q.textContent = 'Fetching estimated exchange rate…';
+  try {
+    const id = { SOL: 'solana', ETH: 'ethereum', BTC: 'bitcoin' }[c];
+    const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=' + id + '&vs_currencies=eur');
+    if (!r.ok) throw Error();
+    const v = (await r.json())[id].eur;
+    if (!(v > 0)) throw Error();
+    if (token === quoteToken) q.textContent = 'Estimated amount: ' + (money().total / v).toFixed(c === 'SOL' ? 6 : 8) + ' ' + c;
+  } catch (e) {
+    if (token === quoteToken) q.textContent = 'Live rate unavailable. No payment amount has been confirmed.';
+  }
+}
+$('quoteBtn').addEventListener('click', getQuote);
+
+$('saveBtn').addEventListener('click', () => {
+  const m = money();
+  draft = {
+    reference: 'NEIT-' + Date.now().toString(36).toUpperCase(),
+    product: 'NEIT Cap',
+    quantity: n,
+    subtotalEUR: m.subtotal,
+    discountCode: firstOrder ? DEAL_CODE : null,
+    discountEUR: m.discount,
+    totalEUR: m.total,
+    delivery: details,
+    currency: $('coin').value,
+    status: 'Draft only; shipping, taxes and payment unconfirmed'
+  };
+  $('draftref').textContent = 'Reference: ' + draft.reference;
+  if (firstOrder) { firstOrder = false; store.set('neit_first_order_used', '1'); render(); }
+  swap($('pay'), $('receipt'));
+});
+$('downloadBtn').addEventListener('click', () => {
+  if (!draft) return;
+  const u = URL.createObjectURL(new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = u; a.download = draft.reference + '.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 1000);
+});
+
+/* ——— welcome offer for new buyers ——— */
+function countUp(el, to, ms) {
+  if (reduce) { el.textContent = to; return; }
+  const t0 = performance.now();
+  (function tick(t) {
+    const p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(to * e);
+    if (p < 1) requestAnimationFrame(tick);
+  })(t0);
+}
+let toastT;
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3200);
+}
+$('welcome').addEventListener('close', () => { store.set('neit_welcome_seen', '1'); toast('✦ 15% off your first order is active'); });
+$('claimBtn').addEventListener('click', () => {
+  closeD($('welcome'));
+  document.getElementById('shop').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+});
+if (firstOrder && store.get('neit_welcome_seen') !== '1') {
+  setTimeout(() => { openD($('welcome')); countUp($('pct'), 15, 1100); }, 700);
+}
+
+/* ——— intro, scroll reveals, header, parallax ——— */
+requestAnimationFrame(() => document.body.classList.add('ready'));
+
+const t = $('manifestoTitle');
+let i = 0;
+t.innerHTML = t.innerHTML.replace(/(<em[^>]*>)?([^<\s]+)(<\/em>)?/g, (m, a = '', w, b = '') => `${a}<span class="w" style="--i:${i++}">${w}</span>${b}`);
+
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); }
+}), { threshold: .2 });
+document.querySelectorAll('.reveal, .manifesto').forEach(el => io.observe(el));
+
+const nav = $('nav');
+addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive: true });
+
+if (!reduce && matchMedia('(pointer:fine)').matches) {
+  const stage = $('stage'), img = $('heroImg');
+  let raf;
+  stage.addEventListener('mousemove', e => {
+    const r = stage.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      img.style.transition = 'transform .25s ease-out';
+      img.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 10}deg) translate3d(${x * 14}px,${y * 10}px,0)`;
+    });
+  });
+  stage.addEventListener('mouseleave', () => { img.style.transition = 'transform .9s cubic-bezier(.2,.7,.1,1)'; img.style.transform = ''; });
+}
+</script>
+</body>
+</html>
